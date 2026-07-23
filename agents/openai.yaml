@@ -1,4 +1,4 @@
 interface:
-  display_name: "AIOps Agent Team"
-  short_description: "Coordinate multi-agent delivery from scope to test acceptance."
-  default_prompt: "Use this skill to orchestrate a multi-agent feature or defect workflow across scope closure, worktree implementation, integration, deployment, and testing."
+  display_name: "AIOps 众代理协作"
+  short_description: "统筹自范围收束至测试验收之代理团队交付。"
+  default_prompt: "用此 skill 统摄功能或缺陷交付：先定范围，再择单或多 subagent 路径，继而实作、集成、部署并测试验收。"

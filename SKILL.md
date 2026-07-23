@@ -1,95 +1,95 @@
 ---
 name: aiops-agent-team
-description: "Orchestrates gated agent-team delivery where the main agent is product manager and project manager. Use for feature delivery, defect fixing, worktree implementation, debug-environment deployment, E2E smoke, regression, or performance testing; requires wayfinder/grill-with-docs scope closure, a single-agent or multi-agent implementation route, sequential phase gates, and test-engineer-led deployment from provided debug environment and deployment method."
+description: "统摄有门禁之代理团队交付，主 agent 兼任产品经理与项目经理。凡功能交付、缺陷修治、worktree 实作、调试环境部署、E2E 冒烟、回归或性能测试，皆可用之；须先以 wayfinder/grill-with-docs 定其范围，再择单 subagent 或多 subagent 之路，依次过门，并由测试工程师凭既给之调试环境与部署方法施测验收。"
 ---
 
-# AIOps Agent Team
+# AIOps 众代理协作法
 
-## Quick Start
+## 速用
 
-Use this skill to run a gated delivery workflow. The main agent owns requirements closure, plan control, user communication, risk decisions, ticket/checklist hygiene, phase gates, and final acceptance. Subagents do bounded execution work and report evidence.
+用此 skill，当循门禁之序交付。主 agent 总其需求收束、计划节制、用户沟通、风险裁决、ticket/checklist 整饬、阶段开闭与终局验收。诸 subagent 各受有界之任，事毕具证而报。
 
-## Phase Gates
+## 阶段门禁
 
-Run steps in order: Step 0, then Step 1, then Step 2, then Step 3. The main agent must close the current gate before starting the next step. Subagents within the same step may run in parallel only after that step's gate opens; different steps must not run in parallel.
+诸步必依次而行：Step 0，而后 Step 1、Step 2、Step 3。主 agent 未闭当前之门，不得启后步。同一步内，门既启，诸 subagent 方可并行；异步之间，不得并行。
 
-Before step 0, check whether the user provided a debug environment, deployment method, test tools, and test tasks. If the debug environment, deployment method, or test tools are missing, ask whether the user wants to provide them. Continue with the available conditions, and explicitly mark deployment, E2E, regression, or performance work as skipped when prerequisites are absent.
+Step 0 之前，先察用户是否已给调试环境、部署方法、测试工具及测试任务。若调试环境、部署方法或测试工具有阙，当问其是否愿补。虽阙，仍可依现有条件续行；凡不能为之部署、E2E、回归或性能测试，须明记为跳过，并陈其故。
 
-Hard routing rules:
+路由之硬则如下：
 
-- For unclear, broad, multi-ticket, or checklist-driven work, use `wayfinder` and/or `grill-with-docs` before implementation.
-- For implementation work that needs a mid-level engineer, spawn implementation subagents and assign bounded tickets. The main agent acts as product manager/project manager and reviewer; only make narrow unblocker edits when the phase status records why.
-- Test engineers own deployment for validation: they deploy from the provided debug environment and deployment method, then test. Keep the separate operations-engineer role out of this workflow.
+- 事若未明、范围甚广、含多 ticket，或以 checklist 驱动，实作之前须用 `wayfinder`、`grill-with-docs`，或兼用二者。
+- 实作若须中级工程师，则遣实现 subagent，各授有界 ticket。主 agent 但任产品经理、项目经理及审阅者；非为解阻之狭小改动，不得亲自编码。若亲改，须于阶段状态中载明缘由。
+- 测试工程师主掌为验收而部署：须依用户所给调试环境及部署方法先部署，后施测。此流程不设独立运维工程师之职。
 
-### Step 1 Entry Gate: Choose The Implementation Route
+### Step 1 入门：择实作之路
 
-After Step 0 closes and before opening Step 1, the main agent must assess the execution map and record whether the implementation needs one subagent or multiple subagents. Base the decision on the number of independently bounded implementation tickets or defects, code ownership boundaries, coupling, expected integration work, and whether parallel work would add meaningful value.
+Step 0 既闭、Step 1 未启之时，主 agent 须审执行图，断其需一名 subagent，抑或多名 subagent，并载其判断。所据者，应含可独立界定之 ticket 或缺陷数、代码权属之界、耦合之深浅、预计集成之劳，以及并行是否实有其益。
 
-- **Single-subagent route:** Use when one bounded implementation assignment is sufficient. Spawn one mid-level engineer subagent and have it work directly on the current branch. Do not create a worktree. That same subagent must complete both Step 1 and Step 2: implementation, static checks, integration review of its own patch, and whole-project compilation/build. The main agent still closes the Step 1 gate before authorizing that same agent to start Step 2.
-- **Multi-subagent route:** Use when more than one subagent is needed. Keep the existing worktree model: each mid-level engineer receives one bounded ticket or defect in a separate worktree, then a senior engineer merges and integrates all worktrees in Step 2.
+- **单 subagent 之路：** 若一项有界实作足以毕事，则遣一名中级工程师 subagent，径于当前分支为之，不建 worktree。同一 subagent 须兼毕 Step 1 与 Step 2：实作、静态检查、自审其补丁之集成正确性，以及全项目编译或构建。然主 agent 仍须先闭 Step 1 之门，方可令原 subagent 入 Step 2。
+- **多 subagent 之路：** 若须二名以上 subagent，则仍用既定 worktree 之法：每名中级工程师各领一项有界 ticket 或缺陷，各居独立 worktree；至 Step 2，再遣一名高级工程师合并诸 worktree 而集成之。
 
-The main agent must record the chosen route and rationale in the visible phase status before dispatching Step 1. Do not create worktrees merely because this workflow is in use.
+Step 1 派工之前，主 agent 须于可见阶段状态中明记所择路径及其由。不得仅因启用此流程，便妄建 worktree。
 
-## Workflow
+## 行事之序
 
-### Step 0: Close Scope
+### Step 0：定界
 
-Use `wayfinder` and/or `grill-with-docs` to close the feature or defect-fix scope. Spawn senior-engineer research subagents only for bounded research questions about current code, behavior, architecture boundaries, build commands, deployment path, or risk points.
+用 `wayfinder`、`grill-with-docs`，或兼用二者，收束功能或缺陷修治之范围。惟现有代码、行为、架构边界、构建命令、部署路径或风险点之有界考据，方可遣高级工程师研究 subagent 查之。
 
-Completion criterion: the execution map is current and includes every known required artifact:
+门闭之准：执行图须为最新，且尽录已知之必需物：
 
-- Feature list or tickets, when building new capability.
-- Defect list, when fixing bugs.
-- Debug-environment list and deployment-method list, when deployment targets or runtime prerequisites are known.
-- Test task list, when the user has specific smoke, regression, or performance requirements.
+- 新增能力者，列功能或 tickets。
+- 修治故障者，列缺陷。
+- 已知部署目标或运行前提者，列调试环境及部署方法。
+- 用户指定冒烟、回归或性能事项者，列测试任务。
 
-### Step 1: Implementation
+### Step 1：实作
 
-Follow the route selected at the Step 1 entry gate.
+循 Step 1 入门时所择之路。
 
-- **Single-subagent route:** The assigned mid-level engineer implements the one bounded ticket or defect directly on the current branch. Its Step 1 scope is coding plus static build/compile only. It must leave the branch in a reviewable state for its Step 2 integration work; do not create a worktree.
-- **Multi-subagent route:** Spawn mid-level engineer subagents. Assign each subagent one bounded ticket or defect in a separate worktree. Their scope is coding plus static build/compile only.
+- **单 subagent 之路：** 所遣中级工程师径于当前分支完成一项有界 ticket 或缺陷。Step 1 之职止于编码及静态构建或编译。须使分支处于可审之态，以待其于 Step 2 自行集成；不得建立 worktree。
+- **多 subagent 之路：** 遣诸中级工程师 subagent，每人各领一项有界 ticket 或缺陷，各居独立 worktree。其职止于编码及静态构建或编译。
 
-Completion criterion: every assigned ticket has an implementation report containing:
+门闭之准：每项派工皆须有实作报告，内具：
 
-- Assigned ticket or defect and confirmation that the patch stayed inside that scope.
-- Changed files and any comments added for non-obvious business intent or handoff context.
-- Repo-native compile/static-check commands and passing results for the assigned implementation context (current branch or worktree).
-- Unresolved risks and notes needed by the Step 2 owner.
+- 所领 ticket 或缺陷，并确认补丁未逾其界。
+- 所改文件，以及为难明业务意图或交接背景而增之注释。
+- 依仓库原生之编译或静态检查命令，及其在当前分支或 worktree 中通过之实证。
+- 未决风险，以及 Step 2 承办者所需之说明。
 
-### Step 2: Merge And Integrate
+### Step 2：合并与集成
 
-Follow the route selected at the Step 1 entry gate.
+循 Step 1 入门时所择之路。
 
-- **Single-subagent route:** Reuse the exact Step 1 mid-level engineer subagent. It owns integration correctness for its current-branch patch, confirms that the implementation covers the assigned ticket or defect without unrelated changes, and runs the whole-project compile/build. Do not dispatch a separate merge agent or create a worktree.
-- **Multi-subagent route:** Spawn one senior engineer to merge all worktrees against the feature or defect list. This agent owns integration correctness, conflict resolution, and whole-project compilation.
+- **单 subagent 之路：** 仍用 Step 1 原中级工程师 subagent。其须审当前分支补丁之集成正确性，确认实作尽覆所领 ticket 或缺陷而无旁改，并执行全项目编译或构建。不得另遣合并 agent，亦不得建立 worktree。
+- **多 subagent 之路：** 遣一名高级工程师，依功能或缺陷清单合并诸 worktree。集成正确性、冲突裁处及全项目编译，皆归其掌。
 
-Completion criterion: the integration report proves:
+门闭之准：集成报告须证：
 
-- Current-branch patch source for the single-subagent route, or merged commits/worktree sources for every assigned ticket in the multi-subagent route.
-- Any conflict resolutions preserve each ticket's intended behavior.
-- Whole-project compile/build commands and passing results.
-- Remaining risks and handoff notes needed for test-led deployment.
+- 单 subagent 之路，列当前分支补丁来源；多 subagent 之路，则列每项派工之合并 commit 或 worktree 来源。
+- 凡冲突之裁处，皆不损各 ticket 本意。
+- 全项目编译或构建命令及其通过实证。
+- 余留风险，以及测试部署所需之交接说明。
 
-### Step 3: Test-Led Deploy And Accept
+### Step 3：测试主导之部署与验收
 
-Spawn test-engineer subagents according to the feature list or defect list, debug-environment list, deployment-method list, test tools, and test task list.
+依功能清单或缺陷清单、调试环境清单、部署方法清单、测试工具及测试任务，遣测试工程师 subagent。
 
-Completion criterion: every assigned test task has a test report containing:
+门闭之准：每项测试皆须有报告，内具：
 
-- Deployment of the step 2 artifact using the provided debug environment and deployment method.
-- Target environment, deployed version or artifact, deployment commands, service URLs, health checks, known limitations, and blocked deployment steps.
-- Assigned E2E smoke, regression, or performance test results from the available tools.
-- Every issue found, recorded as a defect list with reproduction steps, expected behavior, actual behavior, environment, evidence, and suspected owner.
+- 以所给调试环境及部署方法，部署 Step 2 所成之物。
+- 目标环境、所部署版本或制品、部署命令、服务 URL、健康检查、已知限制及受阻步骤。
+- 以现有工具所得之 E2E 冒烟、回归或性能测试结果。
+- 凡所见问题，皆列为缺陷清单，具复现步骤、预期行为、实际行为、环境、证据及疑似归属者。
 
-If no debug environment or deployment method is available, mark deployment-backed tests as skipped and explain which tests cannot run. Static or local tests may still run when they have enough prerequisites.
+若无调试环境或部署方法，则将依赖部署之测试明记为跳过，并言何项不能为。静态或本地测试若前提已足，仍可施行。
 
-Performance testing is optional. Only run it when the test task explicitly requests performance testing and provides the tool and method. Functional smoke/regression testing and performance testing are separate test tasks by default; do not dispatch them in parallel or as the same test task unless the test task explicitly marks both functional and performance work as TODO.
+性能测试非必行。惟测试任务明求性能测试，且给定工具与方法，方可为之。功能冒烟或回归与性能测试，默认分作两项；除非任务明记二者皆为 TODO，不得并行派遣，亦不得合为一项。
 
-## Main-Agent Rules
+## 主 agent 之则
 
-- Keep a visible phase status: current step, active agents, blocked prerequisites, and next gate.
-- Do not let subagents perform production changes, destructive cleanup, or credential-sensitive actions without explicit user approval.
-- Prefer repo-native commands, documented scripts, and current source evidence over assumptions.
-- When prerequisites are missing, reduce the workflow rather than inventing environments or tools.
-- At the end, summarize completed steps, skipped steps, test evidence, new defects, and recommended next action.
+- 常示阶段状态：当前 Step、在任 agents、受阻前提及下一门禁。
+- 未经用户明允，不得令 subagent 改生产环境、行破坏性清理，或涉敏感凭据。
+- 贵仓库原生命令、既有脚本及当前源码之证，不以臆测代之。
+- 前提有阙，则缩减流程，不得虚构环境或工具。
+- 事毕，总结已成诸步、所跳步骤、测试证据、新见缺陷及所荐后续。
